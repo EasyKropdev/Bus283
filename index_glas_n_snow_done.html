@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="uk">
+
+<head>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-8JYQXTCDHH"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+        gtag('config', 'G-8JYQXTCDHH');
+    </script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Автобус 283</title>
+
+    <link rel="apple-touch-icon" href="logo_v5.png">
+    <link rel="icon" type="image/png" href="logo_v5.png">
+    <link rel="manifest" href="manifest.json">
+
+    <meta name="theme-color" content="#121212">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <style>
+        :root {
+            --bg: #121212;
+            --card: #1e1e1e;
+            --text: #e0e0e0;
+            --accent: #bb86fc;
+            --border: #333;
+        }
+
+        html,
+        body {
+            background: #121212;
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            overflow-x: hidden;
+            touch-action: pan-y;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            color: var(--text);
+            padding-bottom: 60px;
+            min-height: 100vh;
+            background: linear-gradient(180deg, #2a2a2a 0%, #121212 300px, #121212 100%);
+            background-attachment: fixed;
+            position: relative;
+        }
+
+        /* Фоновий шар для закриття */
+        #bg-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+
+        /* Анімований сніг на тлі сторінки */
+        #snow-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            #snow-canvas {
+                display: none;
+            }
+        }
+
+        .stars-layer {
+            position: absolute;
+            background: url('star-1.png') center center no-repeat;
+            background-size: contain;
+            z-index: 2;
+            pointer-events: none;
+            will-change: transform;
+            transition: transform 0.1s ease-out;
+            max-width: 100%;
+        }
+
+        #star1 {
+            top: 60px;
+            left: -25px;
+            width: 100px;
+            height: 100px;
+            rotate: -120deg;
+            opacity: 0.8;
+            filter: blur(3px);
+            transform: rotate(var(--angle-1, 0deg));
+        }
+
+        #star2 {
+            top: -25px;
+            right: -20px;
+            width: 80px;
+            height: 80px;
+            opacity: 0.8;
+            filter: blur(2.5px);
+            transform: rotate(var(--angle-2, 0deg));
+        }
+
+        @media (min-width: 768px) {
+            #star1 {
+                left: 50%;
+                margin-left: 170px;
+                top: -35px;
+                width: 150px;
+                height: 150px;
+            }
+
+            #star2 {
+                left: 50%;
+                margin-left: -310px;
+                top: 30px;
+                width: 130px;
+                height: 130px;
+                right: auto;
+            }
+        }
+
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1001;
+            background: rgba(18, 18, 18, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding-top: env(safe-area-inset-top);
+            height: 65px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        h1 {
+            margin: 0;
+            margin-top: -10px;
+            font-size: 2.2rem;
+            font-style: italic;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: white;
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .container {
+            max-width: 580px;
+            margin: calc(75px + env(safe-area-inset-top)) 15px 20px 15px;
+            /* Liquid glass: translucent layered surface with a soft specular edge */
+            background:
+                linear-gradient(145deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.008) 38%, rgba(255, 255, 255, 0.025)),
+                rgba(22, 25, 32, 0.12);
+            /* Мінімальне розмиття: сніжинки залишаються помітними крізь скло */
+            backdrop-filter: blur(5px) saturate(145%);
+            -webkit-backdrop-filter: blur(5px) saturate(145%);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            border-top-color: rgba(255, 255, 255, 0.34);
+            border-radius: 22px;
+            box-shadow:
+                0 18px 48px rgba(0, 0, 0, 0.34),
+                inset 0 1px 0 rgba(255, 255, 255, 0.22),
+                inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+            position: relative;
+            z-index: 10;
+            /* overflow: visible, щоб підсвітка вибраної комірки та декоративні зірки не обрізалися */
+            overflow: visible;
+        }
+
+        @media (min-width: 610px) {
+            .container {
+                margin-left: auto;
+                margin-right: auto;
+            }
+        }
+
+        /* Стилі кнопок та їх підсвічування */
+        .sw-btn,
+        #calBtn,
+        .share-btn {
+            transition: transform 0.1s ease, background 0.2s ease, opacity 0.2s ease;
+        }
+
+        /* ПІДСВІЧУВАННЯ ПРИ НАТИСКАННІ */
+        #calBtn:active {
+            background: rgba(187, 134, 252, 0.3) !important;
+        }
+
+        .share-btn:active {
+            background: rgba(187, 134, 252, 0.2) !important;
+        }
+
+        .sw-btn:active {
+            opacity: 0.7;
+        }
+
+        #timer-block button {
+            background: rgba(187, 134, 252, 0.089);
+            color: #cfcfcf;
+            border: 1px solid rgba(255, 255, 255, 0.089);
+            padding: 8px 20px 10px 20px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            outline: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .share-btn {
+            display: block;
+            width: 200px;
+            margin: 30px auto;
+            padding: 12px;
+            background: transparent;
+            border: 2px solid var(--accent);
+            color: var(--accent);
+            border-radius: 30px;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+            text-transform: uppercase;
+            outline: none;
+            -webkit-tap-highlight-color: transparent;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Утиліти для таблиці та інше (без змін) */
+        .quote-box {
+            background: rgba(42, 42, 42, 0.6);
+            backdrop-filter: blur(10px);
+            padding: 15px 20px;
+            border-radius: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin: 20px auto;
+            width: fit-content;
+            max-width: 85%;
+            text-align: center;
+            position: relative;
+            z-index: 3;
+        }
+
+        #bible-quote {
+            font-style: italic;
+            font-size: 0.9rem;
+            color: white;
+            line-height: 1.5;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8)
+        }
+
+        .weather-wish-box {
+            padding: 10px;
+            text-align: center;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 3;
+        }
+
+        #weather-info {
+            font-weight: bold;
+            color: var(--accent);
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        #wish-text {
+            color: #aaa;
+            font-style: italic;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            display: block;
+        }
+
+        .switcher-container {
+            position: relative;
+            z-index: 3;
+            display: flex;
+            background: #252525;
+            margin: 10px 20px 25px;
+            border-radius: 12px;
+            padding: 4px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        .sw-btn {
+            position: relative;
+            flex: 1;
+            padding: 12px 5px;
+            border: none;
+            background: transparent;
+            color: #888;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.75rem;
+            z-index: 2;
+            text-transform: uppercase;
+            outline: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .sw-btn.active {
+            color: #000;
+        }
+
+        .sw-slider {
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            width: calc(50% - 4px);
+            height: calc(100% - 8px);
+            background: var(--accent);
+            border-radius: 9px;
+            z-index: 1;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-mode="sozonivka"] .sw-slider {
+            transform: translateX(100%);
+        }
+
+        #timer-block {
+            position: relative;
+            z-index: 3;
+            background: rgba(35, 35, 35, 0.7);
+            backdrop-filter: blur(12px);
+            text-align: center;
+            border-top: 2px solid var(--accent);
+            opacity: 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        #timer-block.visible {
+            opacity: 1;
+            max-height: 160px;
+            padding: 20px;
+        }
+
+        #countdown {
+            font-size: 1.6rem;
+            color: var(--accent);
+            font-weight: bold;
+            display: block;
+            margin-bottom: 12px;
+        }
+
+        table {
+            position: relative;
+            z-index: 3;
+            border-top: 2px solid var(--accent);
+            width: 100%;
+            border-collapse: collapse;
+            border-bottom: none !important;
+            /* Прибираємо межу самої таблиці */
+        }
+
+        th,
+        td {
+            padding: 12px 5px;
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+            /* Це створює лінії між рядками */
+            border-right: 1px solid var(--border);
+            font-size: 0.85rem;
+            -webkit-tap-highlight-color: transparent;
+            /* Щоб не було синього спалаху */
+        }
+
+        /* Прибираємо вертикальну лінію у останньої колонки */
+        th:last-child,
+        td:last-child {
+            border-right: none;
+        }
+
+        /* КРИТИЧНО ВАЖЛИВО: Прибираємо горизонтальну лінію у останнього рядка */
+        tr:last-child td {
+            border-bottom: none !important;
+        }
+
+        .route-label {
+            background: rgba(255, 255, 255, 0.03);
+            color: #888;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            pointer-events: none;
+        }
+
+        td {
+            cursor: pointer;
+            color: #fff;
+            transition: all 0.4s ease;
+            position: relative;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        td.selected {
+            z-index: 10;
+            color: #fff !important;
+        }
+
+        td.selected::before {
+            content: "";
+            position: absolute;
+            pointer-events: none;
+            top: -5px;
+            bottom: -5px;
+            left: -3px;
+            right: -3px;
+            background-color: rgba(30, 30, 30, 0.9);
+            background-image: linear-gradient(rgba(187, 134, 252, 0.1), rgba(187, 134, 252, 0.1));
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            animation: fadeInScale 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+            border-radius: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            z-index: -1;
+        }
+
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.98);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1.03);
+            }
+        }
+
+        .instructions {
+            margin: 30px 15px;
+            padding: 15px;
+            color: #bbb;
+            line-height: 1.6;
+            border-top: 1px solid var(--border);
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Обмеження ширини для ПК (екрани більше 600px) */
+        @media (min-width: 600px) {
+            .instructions {
+                max-width: 450px;
+                /* Робимо блок вужчим, щоб він відповідав ширині таблиці */
+                margin-left: auto;
+                margin-right: auto;
+                padding: 0;
+            }
+        }
+
+        .instructions h3 {
+            color: var(--accent);
+            font-size: 1.0rem;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .step {
+            margin-bottom: 12px;
+            background: #1a1a1a;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+        }
+
+        .step b {
+            color: white;
+        }
+
+        .version-tag {
+            position: absolute;
+            top: calc(env(safe-area-inset-top) + 10px);
+            right: 15px;
+            font-size: 0.65rem;
+            color: rgba(255, 255, 255, 0.3);
+            z-index: 1002;
+            pointer-events: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="bg-overlay" onclick="deselectAll(event)"></div>
+    <canvas id="snow-canvas" aria-hidden="true"></canvas>
+    <div class="version-tag" id="verDisplay">v...</div>
+
+    <header id="mainHeader">
+        <h1>Автобус 283</h1>
+    </header>
+
+    <div class="container" onclick="event.stopPropagation()">
+        <div class="stars-layer" id="star1"></div>
+        <div class="stars-layer" id="star2"></div>
+
+        <div class="quote-box">
+            <div id="bible-quote">Завантаження...</div>
+        </div>
+
+        <div class="weather-wish-box">
+            <span id="weather-info">Оновлення...</span>
+            <span id="wish-text">Гарної дороги!</span>
+        </div>
+
+        <div class="switcher-container" id="switcher" data-mode="market">
+            <div class="sw-slider"></div>
+            <button id="btn-market" class="sw-btn active" type="button">З Критого Ринку</button>
+            <button id="btn-sozonivka" class="sw-btn" type="button">Із Созонівки</button>
+        </div>
+
+        <div id="timer-block">
+            <span id="countdown">00:00:00</span>
+            <button id="calBtn" type="button">📅 Нагадати</button>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Пн — Пт</th>
+                    <th>Сб — Нд</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td colspan="2" class="route-label" id="label-main">Очікування...</td>
+                </tr>
+            </tbody>
+            <tbody id="schedule-body"></tbody>
+        </table>
+    </div>
+
+    <button class="share-btn" type="button">🔗 ПОДІЛИТИСЯ</button>
+
+    <div class="instructions" onclick="event.stopPropagation()">
+        <h3>Як зберегти розклад на телефоні?</h3>
+        <div class="step"><b>Android (Chrome):</b> Натисніть на три крапки (⋮) у правому верхньому куті та оберіть
+            <b>«Додати на головний екран»</b>.
+        </div>
+        <div class="step"><b>iPhone (Safari):</b> Натисніть кнопку «Поділитися» (квадрат зі стрілкою вгору) у нижній
+            панелі та оберіть <b>«На початковий екран»</b>.</div>
+        <div class="step"><b>Як зробити закладку?</b> У налаштуваннях браузера натисніть на <b>зірочку (★)</b> або в
+            меню оберіть <b>«Додати до закладок»</b>.</div>
+    </div>
+
+
+    <script>
+        // Легкий фоновий сніг; не перехоплює натискання і не змінює вміст сторінки.
+        (() => {
+            const canvas = document.getElementById('snow-canvas');
+            if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+
+            let width = 0;
+            let height = 0;
+            let flakes = [];
+            let animationFrame = 0;
+
+            const createFlake = (initial = false) => ({
+                x: Math.random() * width,
+                y: initial ? Math.random() * height : -8,
+                radius: Math.random() * 2.1 + 0.7,
+                speed: Math.random() * 0.8 + 0.45,
+                drift: (Math.random() - 0.5) * 0.55,
+                opacity: Math.random() * 0.45 + 0.25,
+                phase: Math.random() * Math.PI * 2
+            });
+
+            const resize = () => {
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                width = window.innerWidth;
+                height = window.innerHeight;
+                canvas.width = Math.round(width * dpr);
+                canvas.height = Math.round(height * dpr);
+                canvas.style.width = width + 'px';
+                canvas.style.height = height + 'px';
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                const count = Math.min(110, Math.max(35, Math.round(width * height / 11500)));
+                flakes = Array.from({ length: count }, () => createFlake(true));
+            };
+
+            const draw = () => {
+                ctx.clearRect(0, 0, width, height);
+
+                for (const flake of flakes) {
+                    flake.phase += 0.012;
+                    flake.x += flake.drift + Math.sin(flake.phase) * 0.22;
+                    flake.y += flake.speed;
+
+                    if (flake.y > height + 8) {
+                        Object.assign(flake, createFlake());
+                    }
+                    if (flake.x < -8) flake.x = width + 8;
+                    if (flake.x > width + 8) flake.x = -8;
+
+                    ctx.beginPath();
+                    ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255, 255, 255, ${flake.opacity})`;
+                    ctx.fill();
+                }
+
+                animationFrame = requestAnimationFrame(draw);
+            };
+
+            resize();
+            window.addEventListener('resize', resize, { passive: true });
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) {
+                    cancelAnimationFrame(animationFrame);
+                } else {
+                    cancelAnimationFrame(animationFrame);
+                    animationFrame = requestAnimationFrame(draw);
+                }
+            });
+            draw();
+        })();
+    </script>
+
+    <script>
+        const SITE_VERSION = "2.5";
+
+        const schedule = [
+            { wd: "06:00 — 06:30", we: "06:30 — 07:10" },
+            { wd: "06:30 — 07:10", we: "07:30 — 08:10" },
+            { wd: "07:00 — 07:40", we: "08:50 — 09:30" },
+            { wd: "07:40 — 08:20", we: "10:30 — 11:30" },
+            { wd: "08:10 — 08:45", we: "12:30 — 13:30" },
+            { wd: "09:00 — 09:40", we: "14:30 — 15:30" },
+            { wd: "10:30 — 11:00", we: "16:40 — 17:20" },
+            { wd: "12:00 — 12:30", we: "18:00 — 18:40" },
+            { wd: "13:30 — 14:00", we: "19:40 — 20:10" },
+            { wd: "14:30 — 15:00", we: null },
+            { wd: "15:30 — 16:00", we: null },
+            { wd: "16:30 — 17:00", we: null },
+            { wd: "17:30 — 18:00", we: null },
+            { wd: "18:00 — 18:30", we: null },
+            { wd: "19:40 — 20:10", we: null }
+        ];
+
+        function checkUpdates() {
+            const verEl = document.getElementById('verDisplay');
+            if (verEl) {
+                verEl.innerText = "v" + SITE_VERSION;
+            }
+            try {
+                const savedVersion = localStorage.getItem('site_version');
+                if (savedVersion && savedVersion !== SITE_VERSION) {
+                    localStorage.setItem('site_version', SITE_VERSION);
+                    setTimeout(() => { window.location.reload(true); }, 500);
+                } else {
+                    localStorage.setItem('site_version', SITE_VERSION);
+                }
+            } catch (e) {
+                // Ігноруємо помилку доступу до localStorage у пісочниці/передогляді
+            }
+        }
+
+        const bibleVerses = [
+            "«Промовляє до нього Ісус: Я — дорога, і правда, і життя. До Батька не приходить ніхто, якщо не через Мене» (Від Івана 14:6)",
+            "«Бо так полюбив Бог світ, що віддав Сина Свого Однородженого, щоб кожен, хто вірує в Нього, не загинув, але мав життя вічне» (Від Івана 3:16)",
+            "«Господь — то мій Пастир, тому в недостатку не буду. Він на пасовиськах зелених оселить мене, на тихую воду мене запровадить» (Псалом 23:1-2)",
+            "«Бо саме Божою милістю спаслися ви завдяки вірі. Спасіння не є ваша заслуга, то є дар Божий. То не винагорода за чийсь труд, й не те, чим хтось міг би хвалитися» (Ефесян 2:8-9)",
+            "«Бо Я знаю ті думки, які думаю про вас, — говорить Господь, — думки про спокій, а не про лихо, щоб дати вам будучність та надію» (Єремії 29:11)",
+            "«Господь буде стерегти твій вихід та вхід твій відтепер і аж довіку. Він не дасть нозі твоїй спіткнутися, і не здрімає Той, Хто тебе стереже» (Псалом 121:3,8)",
+            "«Прийдіть до Мене, усі струджені та обтяжені, — і Я заспокою вас! Візьміть на себе ярмо Моє, і навчіться від Мене, бо Я тихий і серцем покірливий, — і знайдете спокій душам своїм» (Від Матвія 11:28-29)"
+        ];
+
+        async function fetchWeather() {
+            try {
+                const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=48.50&longitude=32.26&current_weather=true&timezone=auto');
+                const dw = await res.json();
+                const temp = Math.round(dw.current_weather.temperature);
+                const code = parseInt(dw.current_weather.weathercode);
+                document.getElementById('weather-info').innerText = `Кропивницький: ${temp}°C`;
+                let wish = "Гарної та благословенної дороги!";
+                if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) wish = "☔️ На вулиці дощить. Не забудьте парасольку!";
+                else if ((code >= 71 && code <= 77) || (code >= 85 && code <= 86)) wish = "❄️ На вулиці сніг. Одягайтеся тепліше!";
+                else if (code >= 95) wish = "⛈ Обережно, прогнозується гроза!";
+                else if (temp <= -1) wish = "❄️ На вулиці мороз. Одягайтеся тепліше!";
+                else if (temp >= 28) wish = "☀️ Сьогодні спекотно. Візьміть пляшечку води!";
+                else if (code === 0) wish = "☀️ Сьогодні ясно. Бажаємо чудової подорожі!";
+                else if (code >= 1 && code <= 3) wish = "☁️ Сьогодні хмарно. Комфортної поїздки!";
+                document.getElementById('wish-text').innerText = wish;
+            } catch (e) {
+                document.getElementById('weather-info').innerText = "Погода оновлюється";
+            }
+        }
+
+        function setMode(mode) {
+            const switcher = document.getElementById('switcher');
+            if (switcher) switcher.setAttribute('data-mode', mode);
+
+            const btnMarket = document.getElementById('btn-market');
+            const btnSozonivka = document.getElementById('btn-sozonivka');
+            if (btnMarket) btnMarket.classList.toggle('active', mode === 'market');
+            if (btnSozonivka) btnSozonivka.classList.toggle('active', mode === 'sozonivka');
+
+            const label = (mode === 'market') ? "Критий Ринок — Созонівка" : "Созонівка — Критий Ринок";
+            const labelEl = document.getElementById('label-main');
+            if (labelEl) labelEl.innerText = label;
+
+            const body = document.getElementById('schedule-body');
+            if (!body) return;
+            body.innerHTML = '';
+
+            schedule.forEach(row => {
+                const tr = document.createElement('tr');
+                [row.wd, row.we].forEach(val => {
+                    const td = document.createElement('td');
+                    if (val) {
+                        const parts = val.split(' — ');
+                        const displayTime = (mode === 'market') ? parts[0] : parts[1];
+                        td.innerText = displayTime;
+                        td.addEventListener('click', (e) => selectTrip(displayTime, td, e));
+                    } else {
+                        td.innerText = '-';
+                    }
+                    tr.appendChild(td);
+                });
+                body.appendChild(tr);
+            });
+            deselectAll();
+        }
+
+        let activeTime = "";
+        function selectTrip(time, el, event) {
+            if (time === '-') return;
+            if (event) event.stopPropagation();
+            activeTime = time;
+
+            document.querySelectorAll('td').forEach(t => t.classList.remove('selected'));
+            el.classList.add('selected');
+
+            const timerBlock = document.getElementById('timer-block');
+            if (timerBlock) timerBlock.classList.add('visible');
+
+            const calBtn = document.getElementById('calBtn');
+            if (calBtn) calBtn.style.display = 'inline-block';
+
+            updateTimer(time);
+        }
+
+        function deselectAll(event) {
+            if (event && event.target) {
+                if (event.target.closest('#timer-block, td, .sw-btn, .share-btn, #calBtn')) {
+                    return;
+                }
+            }
+
+            activeTime = "";
+            document.querySelectorAll('td').forEach(t => t.classList.remove('selected'));
+
+            const tb = document.getElementById('timer-block');
+            if (tb) tb.classList.remove('visible');
+
+            if (window.tInt) {
+                clearInterval(window.tInt);
+                window.tInt = null;
+            }
+        }
+
+        function updateTimer(time) {
+            const [h, m] = time.split(':');
+            let target = new Date();
+            target.setHours(parseInt(h), parseInt(m), 0, 0);
+            if (target < new Date()) target.setDate(target.getDate() + 1);
+            if (window.tInt) clearInterval(window.tInt);
+
+            const timerDisplay = document.getElementById('countdown');
+            const tick = () => {
+                const diff = target - new Date();
+                if (diff <= 0) {
+                    clearInterval(window.tInt);
+                    if (timerDisplay) timerDisplay.innerText = "Рейс відійшов";
+                    return;
+                }
+                const hrs = Math.floor(diff / 3600000).toString().padStart(2, '0');
+                const mns = Math.floor((diff % 3600000) / 60000).toString().padStart(2, '0');
+                const scs = Math.floor((diff % 60000) / 1000).toString().padStart(2, '0');
+                if (timerDisplay) timerDisplay.innerText = `До рейсу: ${hrs}:${mns}:${scs}`;
+            };
+            tick();
+            window.tInt = setInterval(tick, 1000);
+        }
+
+        function addToCalendar(event) {
+            if (!activeTime) return;
+
+            // Важливо для iPhone: запобігаємо "пробиттю" кліку
+            if (event && event.cancelable) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+
+            const [h, m] = activeTime.split(':');
+            let start = new Date();
+            start.setHours(parseInt(h), parseInt(m), 0, 0);
+
+            const fmt = d => d.toISOString().replace(/-|:|\.\d+/g, '');
+            const end = new Date(start.getTime() + 30 * 60000);
+
+            const icsData = [
+                'BEGIN:VCALENDAR',
+                'VERSION:2.0',
+                'BEGIN:VEVENT',
+                'SUMMARY:Автобус 283',
+                `DTSTART:${fmt(start)}`,
+                `DTEND:${fmt(end)}`,
+                'END:VEVENT',
+                'END:VCALENDAR'
+            ].join('\n');
+
+            const blob = new Blob([icsData], { type: 'text/calendar;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'bus283.ics';
+            document.body.appendChild(a);
+            a.click();
+
+            setTimeout(() => {
+                if (document.body.contains(a)) document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }, 250);
+        }
+
+        function shareApp(event) {
+            if (event) event.stopPropagation();
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Автобус 283',
+                    text: 'Розклад руху автобуса 283',
+                    url: window.location.href
+                }).catch(() => { });
+            }
+        }
+
+        let scrollTicking = false;
+        window.onscroll = function () {
+            if (!scrollTicking) {
+                window.requestAnimationFrame(() => {
+                    let scroll = window.pageYOffset || document.documentElement.scrollTop;
+                    document.documentElement.style.setProperty('--angle-1', (scroll * 2) + 'deg');
+                    document.documentElement.style.setProperty('--angle-2', (scroll * -0.8) + 'deg');
+                    const header = document.getElementById("mainHeader");
+                    if (header) {
+                        if (scroll > 50) {
+                            if (!header.classList.contains("scrolled")) header.classList.add("scrolled");
+                        } else {
+                            if (header.classList.contains("scrolled")) header.classList.remove("scrolled");
+                        }
+                    }
+                    scrollTicking = false;
+                });
+                scrollTicking = true;
+            }
+        };
+
+        function initApp() {
+            const btnMarket = document.getElementById('btn-market');
+            const btnSozonivka = document.getElementById('btn-sozonivka');
+            const calBtn = document.getElementById('calBtn');
+            const shareBtn = document.querySelector('.share-btn');
+
+            if (btnMarket) btnMarket.addEventListener('click', () => setMode('market'));
+            if (btnSozonivka) btnSozonivka.addEventListener('click', () => setMode('sozonivka'));
+            if (calBtn) calBtn.addEventListener('click', addToCalendar);
+            if (shareBtn) shareBtn.addEventListener('click', shareApp);
+
+            checkUpdates();
+            const quoteEl = document.getElementById('bible-quote');
+            if (quoteEl && typeof bibleVerses !== 'undefined') {
+                quoteEl.innerText = bibleVerses[Math.floor(Math.random() * bibleVerses.length)];
+            }
+            fetchWeather();
+            setMode('market');
+
+            const interactiveElements = document.querySelectorAll('.share-btn, .sw-btn, #calBtn');
+            interactiveElements.forEach((el) => {
+                el.addEventListener('pointerdown', () => {
+                    el.style.transform = 'scale(0.96) translateZ(0)';
+                }, { passive: true });
+                const reset = () => {
+                    el.style.transform = 'scale(1) translateZ(0)';
+                };
+                el.addEventListener('pointerup', reset, { passive: true });
+                el.addEventListener('pointercancel', reset, { passive: true });
+                el.addEventListener('pointerleave', reset, { passive: true });
+            });
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+    </script>
+</body>
+
+</html>
